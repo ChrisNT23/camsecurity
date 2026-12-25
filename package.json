@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Sistema privado de videovigilancia en vivo bajo demanda para Samsung Galaxy J5 (Android 6.0.1, API 23)",
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=20.0.0 <25.0.0",
     "npm": ">=10.0.0"
   },
   "workspaces": [
@@ -13,26 +13,26 @@
     "web"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=server",
-    "dev:web": "npm run dev --workspace=web",
-    "build": "npm run build --workspace=web && npm run build --workspace=server",
-    "start": "npm run start --workspace=server",
-    "migrate": "npm run migrate --workspace=server",
-    "create-owner": "npm run create-owner --workspace=server",
+    "dev": "npm run dev --workspace=@j5cam/server",
+    "dev:web": "npm run dev --workspace=@j5cam/web",
+    "build": "npm run build --workspace=@j5cam/web && npm run build --workspace=@j5cam/server",
+    "start": "npm run start --workspace=@j5cam/server",
+    "migrate": "npm run migrate --workspace=@j5cam/server",
+    "create-owner": "npm run create-owner --workspace=@j5cam/server",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "npm run test --workspace=server",
+    "test:unit": "npm run test --workspace=@j5cam/server",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17",
     "@playwright/test": "^1.51.1",
-    "@types/node": "^22.13.10",
     "tsx": "^4.19.3",
-    "typescript": "^5.8.2",
     "vitest": "^3.0.8"
   },
   "dependencies": {
     "@neon/config": "^1.19.0",
-    "@neon/env": "^2.2.0"
+    "@neon/env": "^2.2.0",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
   }
 }

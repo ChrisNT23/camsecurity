@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="theme-color" content="#0b1120" />
+    <title>J5Cam — Visor Privado en Vivo</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Aviso de arranque en frío de Render -->
+      <div id="cold-start-banner" class="banner banner-info hidden" role="status">
+        <span class="spinner-inline" aria-hidden="true"></span>
+        <span id="cold-start-text">
+          Conectando con el servidor… Si Render estaba en reposo, el arranque inicial puede tardar hasta 50 segundos.
+        </span>
+      </div>
+
+      <!-- Pantalla de inicio de sesión -->
+      <main id="login-view" class="auth-container hidden">
+        <section class="card auth-card" aria-labelledby="login-title">
+          <div class="brand-header">
+            <div class="brand-icon" aria-hidden="true">J5</div>
+            <div>
+              <h1 id="login-title">J5Cam</h1>
+              <p class="subtitle">Videovigilancia doméstica privada bajo demanda</p>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="login-username">Usuario</label>
+              <input
+                id="login-username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                required
+                maxlength="64"
+              />
+            </div>
+
+            <div class="field">
+              <label for="login-password">Contraseña</label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                maxlength="256"
+              />
+            </div>
+
+            <button id="login-submit" type="submit" class="btn btn-primary btn-block">
+              Iniciar sesión
+            </button>
+          </form>
+        </section>
+      </main>
+
+      <!-- Panel principal del propietario -->
+      <div id="dashboard-view" class="dashboard-container hidden">
+        <header class="topbar">
+          <div class="topbar-brand">
+            <span class="brand-badge">J5Cam</span>
+            <span id="owner-username" class="owner-chip"></span>
+          </div>
+          <div class="topbar-actions">
+            <button
+              id="btn-toggle-password"
+              type="button"
+              class="btn btn-ghost btn-sm"
+            >
+              Cambiar contraseña
+            </button>
+            <button id="btn-logout" type="button" class="btn btn-secondary btn-sm">
+              Cerrar sesión
+            </button>
+          </div>
+        </header>
+
+        <div id="global-alert" class="alert alert-error hidden" role="alert"></div>
+        <div id="ws-reconnect-banner" class="banner banner-warn hidden" role="status">
+          Reconectando señalización con el servidor…
+        </div>
+
+        <!-- Panel desplegable para cambiar contraseña -->
+        <section
+          id="password-panel"
+          class="card panel-collapsible hidden"
+          aria-labelledby="pwd-title"
+        >
+          <div class="panel-header">
+            <h2 id="pwd-title">Cambiar contraseña del propietario</h2>
+            <button id="btn-close-password" type="button" class="btn btn-ghost btn-sm">
+              Cerrar
+            </button>
+          </div>
+          <div id="pwd-feedback" class="alert hidden" role="alert"></div>
+          <form id="password-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="current-password">Contraseña actual</label>
+              <input
+                id="current-password"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="new-password">Nueva contraseña (mín. 10 caracteres)</label>
+              <input
+                id="new-password"
+                type="password"
+                autocomplete="new-password"
+                minlength="10"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="confirm-password">Confirmar nueva contraseña</label>
+              <input
+                id="confirm-password"
+                type="password"
+                autocomplete="new-password"
+                minlength="10"
+                required
+              />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                Actualizar contraseña
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <main class="main-grid">
+          <!-- Visor de video en vivo -->
+          <section class="card viewer-card" aria-labelledby="viewer-heading">
+            <div class="viewer-header">
+              <div class="status-group">
+                <h2 id="viewer-heading" class="sr-only">Transmisión en directo</h2>
+                <span id="camera-state-badge" class="badge badge-neutral">
+                  Verificando J5…
+                </span>
+                <span id="stream-mode-badge" class="badge badge-mode hidden"></span>
+              </div>
+              <div class="viewer-controls">
+                <button id="btn-watch-live" type="button" class="btn btn-primary" disabled>
+                  Ver en vivo
+                </button>
+                <button id="btn-stop-live" type="button" class="btn btn-danger hidden">
+                  Detener
+                </button>
+                <button
+                  id="btn-fullscreen"
+                  type="button"
+                  class="btn btn-secondary btn-sm hidden"
+                  title="Pantalla completa"
+                >
+                  Pantalla completa
+                </button>
+              </div>
+            </div>
+
+            <div id="player-stage" class="player-stage">
+              <video
+                id="webrtc-video"
+                class="player-media hidden"
+                playsinline
+                webkit-playsinline
+                muted
+                autoplay
+              ></video>
+              <canvas
+                id="relay-canvas"
+                class="player-media hidden"
+                width="320"
+                height="240"
+              ></canvas>
+
+              <!-- Estado inactivo / informativo (nunca muestra imagen congelada ni video de muestra) -->
+              <div id="player-placeholder" class="player-overlay">
+                <p id="placeholder-title" class="overlay-title">
+                  Directo detenido
+                </p>
+                <p id="placeholder-desc" class="overlay-desc">
+                  La cámara del Samsung Galaxy J5 permanece cerrada y liberada mientras no solicites el video en vivo.
+                </p>
+              </div>
+
+              <!-- Aviso cuando dejan de llegar fotogramas -->
+              <div
+                id="stale-frame-overlay"
+                class="player-overlay overlay-warning hidden"
+                role="alert"
+              >
+                <p class="overlay-title">Dejaron de llegar fotogramas en vivo</p>
+                <p class="overlay-desc">
+                  Se ocultó la última imagen para no mostrar un fotograma congelado como si siguiera en directo. Verifica la conexión Wi-Fi del J5 o detén la sesión.
+                </p>
+              </div>
+
+              <!-- Confirmación explícita para modo de calidad reducida (WSS Relay) -->
+              <div
+                id="relay-confirm-overlay"
+                class="player-overlay overlay-confirm hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="relay-confirm-title"
+              >
+                <p id="relay-confirm-title" class="overlay-title">
+                  No se pudo establecer conexión WebRTC directa
+                </p>
+                <p class="overlay-desc">
+                  Tu red móvil o firewall impidió la ruta directa P2P con STUN gratuito.
+                  Puedes activar el respaldo <strong>«Ver con calidad reducida»</strong> (320×240 a 3 FPS, máx. 500 kbps por WSS).
+                </p>
+                <p class="overlay-quota-note">
+                  Importante: este modo pasa por Node.js y utiliza la cuota gratuita de ancho de banda saliente de Render. No guarda imágenes en disco ni en base de datos.
+                </p>
+                <div class="overlay-actions">
+                  <button id="btn-confirm-relay" type="button" class="btn btn-warn">
+                    Ver con calidad reducida
+                  </button>
+                  <button id="btn-cancel-relay" type="button" class="btn btn-secondary">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de consumo estimado en modo calidad reducida -->
+            <div id="relay-telemetry" class="telemetry-bar hidden">
+              <span>Modo: <strong>Calidad reducida (WSS JPEG 320×240)</strong></span>
+              <span id="relay-consumption">Consumo estimado: 0.00 MB</span>
+              <span id="relay-bitrate">Tasa: 0 kbps (límite 500 kbps)</span>
+            </div>
+          </section>
+
+          <!-- Gestión y vinculación del Samsung Galaxy J5 -->
+          <aside class="card device-card" aria-labelledby="device-heading">
+            <h2 id="device-heading">Dispositivo Samsung Galaxy J5</h2>
+
+            <div id="device-paired-box" class="device-box hidden">
+              <dl class="device-meta">
+                <div>
+                  <dt>Nombre</dt>
+                  <dd id="device-name-val">—</dd>
+                </div>
+                <div>
+                  <dt>Señalización</dt>
+                  <dd id="device-conn-val">—</dd>
+                </div>
+                <div>
+                  <dt>Motor de cámara</dt>
+                  <dd id="device-cam-val">—</dd>
+                </div>
+                <div>
+                  <dt>Vinculado</dt>
+                  <dd id="device-date-val">—</dd>
+                </div>
+              </dl>
+
+              <div class="device-actions">
+                <button id="btn-revoke-device" type="button" class="btn btn-danger btn-block">
+                  Revocar J5
+                </button>
+              </div>
+            </div>
+
+            <div id="device-unpaired-box" class="device-box">
+              <p class="muted-text">
+                No hay ningún Samsung Galaxy J5 vinculado actualmente. Genera un código temporal de un solo uso e ingrésalo en la app Android.
+              </p>
+            </div>
+
+            <div class="pairing-section">
+              <button
+                id="btn-generate-code"
+                type="button"
+                class="btn btn-secondary btn-block"
+              >
+                Generar código de vinculación
+              </button>
+
+              <div id="pairing-code-display" class="pairing-code-card hidden">
+                <p class="pairing-label">Código temporal de un solo uso:</p>
+                <div id="pairing-code-value" class="pairing-code-digits" aria-live="polite">
+                  ----
+                </div>
+                <p id="pairing-code-expiry" class="pairing-expiry"></p>
+                <p class="pairing-hint">
+                  URL del servidor para la app J5Cam:<br />
+                  <code id="server-url-hint"></code>
+                </p>
+              </div>
+            </div>
+          </aside>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
