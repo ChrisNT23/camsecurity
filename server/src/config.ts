@@ -11,6 +11,20 @@ export interface AppConfig {
   cookieName: string;
 }
 
+function cleanEnvValue(raw: string | undefined, stripKeyPrefix?: string): string {
+  let val = (raw ?? '').trim();
+  if (stripKeyPrefix && val.toUpperCase().startsWith(`${stripKeyPrefix.toUpperCase()}=`)) {
+    val = val.slice(stripKeyPrefix.length + 1).trim();
+  }
+  if (
+    (val.startsWith("'") && val.endsWith("'")) ||
+    (val.startsWith('"') && val.endsWith('"'))
+  ) {
+    val = val.slice(1, -1).trim();
+  }
+  return val;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const rawEnv = env.NODE_ENV ?? 'development';
   const nodeEnv: AppConfig['nodeEnv'] =
@@ -22,9 +36,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('PORT inválido en variables de entorno.');
   }
 
-  const host = (env.HOST ?? '0.0.0.0').trim() || '0.0.0.0';
-  const databaseUrl = (env.DATABASE_URL ?? '').trim();
-  const rawOrigin = (env.APP_ORIGIN ?? '').trim().replace(/\/+$/, '');
+  const host = cleanEnvValue(env.HOST) || '0.0.0.0';
+  const databaseUrl = cleanEnvValue(env.DATABASE_URL, 'DATABASE_URL');
+  const rawOrigin = cleanEnvValue(env.APP_ORIGIN, 'APP_ORIGIN').replace(/\/+$/, '');
   const appOrigin = rawOrigin.length > 0 ? rawOrigin : null;
 
   if (isProduction && appOrigin && /localhost|127\.0\.0\.1/i.test(appOrigin)) {
