@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">J5Cam</string>
+    <string name="subtitle_app">Cámara de seguridad doméstica bajo demanda</string>
+
+    <!-- Estados exactos requeridos -->
+    <string name="state_unpaired">Sin vincular</string>
+    <string name="state_connecting">Conectando</string>
+    <string name="state_available">Disponible</string>
+    <string name="state_streaming">Transmitiendo</string>
+    <string name="state_reconnecting">Reconectando</string>
+    <string name="state_error">Error</string>
+
+    <!-- Formulario de vinculación -->
+    <string name="section_server_pairing">Servidor y vinculación</string>
+    <string name="label_server_url">URL del servidor (HTTPS)</string>
+    <string name="hint_server_url">https://j5cam.onrender.com</string>
+    <string name="label_pairing_code">Código de vinculación</string>
+    <string name="hint_pairing_code">ABCD-2345</string>
+    <string name="btn_pair_device">Vincular J5</string>
+    <string name="btn_clear_pairing">Olvidar vinculación local</string>
+
+    <!-- Vigilancia -->
+    <string name="section_surveillance">Control de vigilancia</string>
+    <string name="btn_start_surveillance">Activar vigilancia</string>
+    <string name="btn_stop_surveillance">Desactivar vigilancia</string>
+
+    <!-- Vista previa local opcional -->
+    <string name="section_preview">Ajuste de encuadre</string>
+    <string name="switch_local_preview">Vista previa local (ajustar posición del J5)</string>
+    <string name="preview_inactive_hint">Vista previa apagada. La cámara permanece liberada para ahorrar batería.</string>
+
+    <!-- Notificación persistente -->
+    <string name="notif_channel_name">Vigilancia J5Cam</string>
+    <string name="notif_action_stop">Detener vigilancia</string>
+</resources>

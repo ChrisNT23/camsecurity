@@ -1,0 +1,38 @@
+{
+  "name": "j5cam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sistema privado de videovigilancia en vivo bajo demanda para Samsung Galaxy J5 (Android 6.0.1, API 23)",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=server",
+    "dev:web": "npm run dev --workspace=web",
+    "build": "npm run build --workspace=web && npm run build --workspace=server",
+    "start": "npm run start --workspace=server",
+    "migrate": "npm run migrate --workspace=server",
+    "create-owner": "npm run create-owner --workspace=server",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "npm run test --workspace=server",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  },
+  "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.2.0"
+  }
+}
